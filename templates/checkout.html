@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Confirm Order{% endblock %}
+{% block content %}
+<div class="auth-container" style="max-width: 600px; position: relative; padding: 4rem 2rem 2rem 2rem;">
+    <!-- Top-Left Back Button -->
+    <a href="{{ url_for('view_cart') }}" style="position: absolute; top: 20px; left: 20px; text-decoration: none; color: #8b5a2b; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 5px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+    </a>
+
+    <div class="menu-header" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 2.2rem; border:none; padding:0; margin-bottom: 5px;">Confirm Your Order</h2>
+        <p style="color: #718096; font-size: 1rem;">Almost there! Please finalize your selection.</p>
+    </div>
+
+    <div style="background: #fdfaf7; border: 1px solid #f1ede8; padding: 2.5rem; border-radius: 15px; margin-bottom: 2.5rem; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02);">
+        <div style="font-size: 1.1rem; margin-bottom: 1.5rem; color: #555; font-weight: 500;">Ready to place your order now?</div>
+        <form method="POST">
+            <button type="submit" class="checkout-btn" style="width: 100%; cursor: pointer; border: none; font-size: 1.2rem; padding: 15px;">Proceed to Secure Payment</button>
+        </form>
+    </div>
+
+    <div style="text-align: center;">
+        <p style="color: #a0aec0; font-size: 0.85rem;">Secure checkout encrypted with Coffee House protection</p>
+    </div>
+</div>
+{% endblock %}

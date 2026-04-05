@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<div class="menu-header">
+    <h2>Our Menu</h2>
+    <p>Hand-crafted drinks & fresh bites</p>
+</div>
+
+<div class="filter-bar" style="display: flex; justify-content: center; margin-bottom: 3rem;">
+    <div class="category-links" style="background: white; padding: 10px 30px; border-radius: 50px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); border: 1px solid #f0f0f0;">
+        <a href="{{ url_for('index', category='All') }}" class="{% if current_category == 'All' %}active{% endif %}" style="text-decoration: none; font-weight: 700; color: #666; padding: 5px 15px;">All</a>
+        {% for cat in categories %}
+            <span style="color: #ddd;">|</span>
+            <a href="{{ url_for('index', category=cat) }}" class="{% if current_category == cat %}active{% endif %}" style="text-decoration: none; font-weight: 700; color: #666; padding: 5px 15px;">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="menu-grid">
+    {% for item in menu_items %}
+    <div class="menu-card">
+        <div class="card-img-container">
+            {% if item.image_url %}
+                <img src="{{ url_for('static', filename='img/' + item.image_url.split('/')[-1]) }}" alt="{{ item.item_name }}" class="card-img">
+            {% else %}
+                <div class="no-image-placeholder">No Image</div>
+            {% endif %}
+            <span class="card-badge">{{ item.category }}</span>
+        </div>
+        <div class="card-body">
+            <h3>{{ item.item_name }}</h3>
+            <p class="card-desc">{{ item.description }}</p>
+            <div class="card-footer">
+                <span class="card-price">₹{{ '%.2f'|format(item.price) }}</span>
+                <button onclick="ajaxAddToCart({{ item.id }})" class="add-to-cart-btn" style="border:none; cursor:pointer;">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not menu_items %}
+    <div class="no-results" style="text-align: center; padding: 5rem 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">☕</div>
+        <h3>No menu items found for "{{ request.args.get('search', '') }}"</h3>
+        <p style="color: #888;">Try searching for something else or browse all categories.</p>
+        <a href="{{ url_for('index') }}" style="display:inline-block; margin-top: 1.5rem; color: var(--primary-color); font-weight: 700;">Show All Items</a>
+    </div>
+{% endif %}
+
+<script>
+    function ajaxAddToCart(itemId) {
+        fetch('/add_to_cart/' + itemId + '?ajax=1')
+            .then(res => res.json())
+            .then(data => {
+                showToast(data.item_name + ' added to cart! ☕');
+                updateNavCartCount(data.cart_count);
+            })
+            .catch(err => {
+                showToast('Failed to add ' + itemId, 'error');
+                console.error(err);
+            });
+    }
+</script>
+{% endblock %}

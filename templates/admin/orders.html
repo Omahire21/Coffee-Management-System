@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Manage Orders{% endblock %}
+{% block content %}
+<h2>Active & Past Orders</h2>
+
+<table border="1" cellpadding="5" cellspacing="0" width="100%">
+    <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Date & Time</th>
+        <th>Total</th>
+        <th>Status</th>
+    </tr>
+    {% for order in orders %}
+    <tr>
+        <td align="center">#{{ order.id }}</td>
+        <td>{{ order.user_name }}</td>
+        <td>{{ order.date }}</td>
+        <td>₹{{ '%.2f'|format(order.total_amount) }}</td>
+        <td>
+            <form action="{{ url_for('update_order_status', order_id=order.id) }}" method="POST">
+                <select name="status">
+                    <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                    <option value="Ready" {% if order.status == 'Ready' %}selected{% endif %}>Ready</option>
+                    <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <input type="submit" value="Update">
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

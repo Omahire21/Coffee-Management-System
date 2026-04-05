@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="menu-header" style="margin-bottom: 2rem;">
+        <h2>Join Us</h2>
+        <p>Create a new account</p>
+    </div>
+    
+    <form method="POST" class="auth-form">
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Full Name</label>
+            <input type="text" name="name" placeholder="Arjun Sharma" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd;">
+        </div>
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Email Address</label>
+            <input type="email" name="email" placeholder="arjun@example.com" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd;">
+        </div>
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Password</label>
+            <input type="password" name="password" placeholder="••••••••" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd;">
+        </div>
+        <button type="submit" style="width: 100%; background: var(--primary-color); color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer;">Register Now</button>
+    </form>
+    
+    <div style="margin-top: 2rem; text-align: center; border-top: 1px solid #eee; padding-top: 1.5rem;">
+        <p>Already have an account? <a href="{{ url_for('login') }}" style="color: var(--primary-color); font-weight: bold; text-decoration: none;">Login Here</a></p>
+    </div>
+</div>
+{% endblock %}

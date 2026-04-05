@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2>Admin Dashboard Overview</h2>
+
+<table border="1" cellpadding="10" cellspacing="0" width="100%">
+    <tr>
+        <td align="center">
+            <h3>Today's Orders</h3>
+            <h2>{{ today_orders }}</h2>
+        </td>
+        <td align="center">
+            <h3>Today's Sales</h3>
+            <h2>₹{{ '%.2f'|format(today_sales) }}</h2>
+        </td>
+        <td align="center">
+            <h3>Total Customers</h3>
+            <h2>{{ total_customers }}</h2>
+        </td>
+    </tr>
+</table>
+
+<br>
+<h3>Quick Actions</h3>
+<ul>
+    <li><a href="{{ url_for('admin_orders') }}">Manage All Orders</a></li>
+    <li><a href="{{ url_for('admin_menu') }}">Update Menu Items</a></li>
+</ul>
+
+<br>
+<h3>Low Stock Warning <a href="{{ url_for('admin_menu') }}">(Refill Stock)</a></h3>
+<table border="1" cellpadding="5" cellspacing="0" width="100%">
+    <tr>
+        <th>Item</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock Left</th>
+    </tr>
+    {% for item in low_stock %}
+    <tr>
+        <td>{{ item.item_name }}</td>
+        <td>{{ item.category }}</td>
+        <td>₹{{ '%.2f'|format(item.price) }}</td>
+        <td align="center"><b>{{ item.stock }}</b></td>
+    </tr>
+    {% endfor %}
+    {% if not low_stock %}
+    <tr>
+        <td colspan="4" align="center">All items are well stocked!</td>
+    </tr>
+    {% endif %}
+</table>
+{% endblock %}

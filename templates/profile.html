@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="auth-container" style="max-width: 800px; padding: 0; overflow: hidden; border-radius: 20px; border: 1px solid #f0f0f0;">
+    <!-- Profile Header Background -->
+    <div style="background: linear-gradient(135deg, #4b2c20 0%, #8b5a2b 100%); height: 150px; position: relative;">
+        <div style="position: absolute; bottom: -40px; left: 40px; width: 100px; height: 100px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 4px solid white;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#8b5a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+    </div>
+
+    <!-- Profile Body -->
+    <div style="padding: 60px 40px 40px 40px; background: white;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3rem;">
+            <div>
+                <h2 style="font-size: 2.2rem; color: #1a202c; margin:0; border:none; padding:0;">{{ user.name }}</h2>
+                <p style="color: #718096; margin: 5px 0 0 0;">{{ user.email }}</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ url_for('logout') }}" class="remove-link" style="padding: 10px 20px; border-radius: 10px; font-weight: 700; background: #fff5f5; text-decoration: none;">Sign Out</a>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem;">
+            <div style="background: #fdfaf7; padding: 2rem; border-radius: 15px; text-align: center; border: 1px solid #f1ede8;">
+                <h4 style="margin: 0; color: #718096; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Orders Placed</h4>
+                <div style="font-size: 2.5rem; font-weight: 900; color: var(--primary-color);">{{ stats.count or 0 }}</div>
+            </div>
+            <div style="background: #fdfaf7; padding: 2rem; border-radius: 15px; text-align: center; border: 1px solid #f1ede8;">
+                <h4 style="margin: 0; color: #718096; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Total Spent</h4>
+                <div style="font-size: 2.5rem; font-weight: 900; color: var(--primary-color);">₹{{ '%.2f'|format(stats.total or 0) }}</div>
+            </div>
+        </div>
+
+        <div style="border-top: 1px solid #f0f0f0; padding-top: 2rem;">
+            <h3 style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #1a202c;">Account Details</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <label style="display: block; font-size: 0.8rem; color: #a0aec0; text-transform: uppercase; margin-bottom: 5px;">Loyalty Status</label>
+                    <p style="font-weight: 600; color: #2d3748; margin: 0;">{% if user.role == 'admin' %}Elite Brew Master{% else %}Coffee Connoisseur{% endif %}</p>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.8rem; color: #a0aec0; text-transform: uppercase; margin-bottom: 5px;">Member Since</label>
+                    <p style="font-weight: 600; color: #2d3748; margin: 0;">{{ user.created_at[:10] if user.created_at else '2024-04-01' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem; text-align: center;">
+            <a href="{{ url_for('order_status') }}" class="checkout-btn" style="text-decoration: none; display: inline-block; padding: 12px 30px; font-size: 1rem;">View Order History</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

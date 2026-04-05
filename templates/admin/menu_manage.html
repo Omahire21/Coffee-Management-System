@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Manage Menu{% endblock %}
+{% block content %}
+<h2>Menu Inventory Management</h2>
+
+<table border="1" cellpadding="5" cellspacing="0" width="100%">
+    <tr>
+        <th>Item Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Actions</th>
+    </tr>
+    {% for item in items %}
+    <tr>
+        <td>{{ item.item_name }}</td>
+        <td>{{ item.category }}</td>
+        <td>₹{{ '%.2f'|format(item.price) }}</td>
+        <td align="center"><b>{{ item.stock }}</b></td>
+        <td align="center">
+            <a href="{{ url_for('delete_menu_item', item_id=item.id) }}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br><br>
+<h3>Add New Item</h3>
+<form action="{{ url_for('add_menu_item') }}" method="POST">
+    <table cellpadding="5">
+        <tr>
+            <td>Item Name:</td>
+            <td><input type="text" name="item_name" required></td>
+        </tr>
+        <tr>
+            <td>Category:</td>
+            <td>
+                <select name="category" required>
+                    <option value="Coffee">Coffee</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Combos">Combos</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td>Price (₹):</td>
+            <td><input type="number" name="price" step="0.01" required></td>
+        </tr>
+        <tr>
+            <td>Stock Quantity:</td>
+            <td><input type="number" name="stock" required></td>
+        </tr>
+        <tr>
+            <td>Image URL:</td>
+            <td><input type="text" name="image_url" required></td>
+        </tr>
+        <tr>
+            <td>Description:</td>
+            <td><textarea name="description" rows="3" required></textarea></td>
+        </tr>
+        <tr>
+            <td colspan="2" align="center">
+                <input type="submit" value="Add Item Now">
+            </td>
+        </tr>
+    </table>
+</form>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Your Cart{% endblock %}
+{% block content %}
+<div class="menu-header">
+    <h2>Your Shopping Cart</h2>
+    <p>Review items before checkout</p>
+</div>
+
+{% if not cart_items %}
+    <div class="no-results" style="text-align: center; padding: 4rem;">
+        <p style="font-size: 1.2rem; margin-bottom: 2rem; color: #555;">Your cart is empty. Why not add some coffee?</p>
+        <a href="{{ url_for('index') }}" class="register-btn" style="text-decoration: none; padding: 12px 30px; color: white;">Back to Menu</a>
+    </div>
+{% else %}
+    <div class="admin-table">
+        <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;">Item Selection</th>
+                    <th style="text-align: center;">Price</th>
+                    <th style="text-align: center;">Quantity</th>
+                    <th style="text-align: center;">Subtotal</th>
+                    <th style="text-align: center;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr id="item-row-{{ item.id }}">
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 1.5rem;">
+                            <!-- Show Product Image in Cart -->
+                            <div style="width: 80px; height: 80px; flex-shrink: 0; border-radius: 8px; overflow: hidden; border: 1px solid #eee;">
+                                {% if item.image_url %}
+                                    <img src="{{ url_for('static', filename='img/' + item.image_url.split('/')[-1]) }}" alt="{{ item.item_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <div style="background: #f7f7f7; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #ccc;">No Img</div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="item-name" style="font-size: 1.1rem; color: #1a202c;">{{ item.item_name }}</div>
+                                <div class="item-category" style="color: #a0aec0; font-size: 0.85rem; font-weight: 600;">{{ item.category }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-align: center; font-weight: 500; font-size: 1.1rem; color: #4a5568;">₹<span class="item-price" data-id="{{ item.id }}">{{ '%.2f'|format(item.price) }}</span></td>
+                    <td style="text-align: center;">
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="100" 
+                               oninput="calculateSubtotal({{ item.id }})"
+                               onchange="autoUpdateCart({{ item.id }})" 
+                               id="qty-{{ item.id }}"
+                               style="width: 70px; padding: 10px; border-radius: 8px; border: 1.5px solid #edf2f7; font-weight: 700; text-align: center; outline: none; background: #fff; font-size: 1.1rem; color: #2d3748;">
+                    </td>
+                    <td style="text-align: center; font-weight: 800; color: #1a202c; font-size: 1.2rem; width: 150px;">
+                        <span style="display: inline-block; min-width: 100px; text-align: right;">₹<span id="sub-{{ item.id }}" class="item-subtotal">{{ '%.2f'|format(item.subtotal) }}</span></span>
+                    </td>
+                    <td style="text-align: center;">
+                        <button onclick="ajaxRemoveFromCart({{ item.id }}, '{{ item.item_name }}')" class="remove-link" style="border:none; cursor:pointer; background: #fff5f5; color: #e53e3e; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Remove</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top: 4rem; display: flex; justify-content: flex-end; align-items: center; gap: 4rem;">
+        <div style="text-align: right;">
+            <span style="color: #a0aec0; font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Summary Amount</span>
+            <div id="cart-total" style="font-size: 3.5rem; font-weight: 900; color: #1a202c; line-height: 1; min-width: 250px; display: inline-block;" data-raw="{{ total }}">₹{{ '%.2f'|format(total) }}</div>
+        </div>
+        <a href="{{ url_for('checkout') }}" class="checkout-btn" style="padding: 20px 60px; border-radius: 14px; font-size: 1.3rem; box-shadow: 0 10px 30px rgba(139, 90, 43, 0.2);">Checkout Now</a>
+    </div>
+{% endif %}
+
+<script>
+function calculateSubtotal(itemId) {
+    const qtyInput = document.getElementById('qty-' + itemId);
+    const subtotalEl = document.getElementById('sub-' + itemId);
+    const price = parseFloat(document.querySelector('.item-price[data-id="' + itemId + '"]').innerText);
+    
+    let qty = parseInt(qtyInput.value);
+    if (!isNaN(qty) && qty > 0) {
+        const subtotal = qty * price;
+        subtotalEl.innerText = subtotal.toFixed(2);
+        recalculateTotal();
+    }
+}
+
+function recalculateTotal() {
+    let total = 0;
+    document.querySelectorAll('.item-subtotal').forEach(el => {
+        total += parseFloat(el.innerText);
+    });
+    document.getElementById('cart-total').innerText = '₹' + total.toFixed(2);
+}
+
+function autoUpdateCart(itemId) {
+    const qty = document.getElementById('qty-' + itemId).value;
+    fetch('/update_cart/' + itemId, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'quantity=' + qty
+    });
+}
+
+function ajaxRemoveFromCart(itemId, name) {
+    fetch('/remove_from_cart/' + itemId + '?ajax=1')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const row = document.getElementById('item-row-' + itemId);
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    row.remove();
+                    recalculateTotal();
+                    updateNavCartCount(data.cart_count);
+                    if (data.cart_count === 0) location.reload(); // Refresh to show empty cart message
+                }, 400);
+                showToast(name + ' removed from cart.');
+            }
+        });
+}
+</script>
+{% endblock %}
